@@ -2,7 +2,7 @@
 
 A small static website served by a Go HTTP server, with the building blocks for a Kubernetes deployment. This project is a learning exercise in taking an application from local development to a container image and a cluster-managed release.
 
-> **Project status:** The Go app, multi-stage Dockerfile, Kubernetes manifests, and Helm chart are in this repository. GitHub Actions workflows and Argo CD application configuration are planned parts of the delivery path, but are not present in the current repository yet.
+> **Project status:** The Go app, multi-stage Dockerfile, Kubernetes manifests, Helm chart, and GitHub Actions CI/CD workflow are in this repository. The app is deployed to EKS and reports healthy and synced in Argo CD.
 
 ## Project at a glance
 
@@ -12,24 +12,32 @@ A small static website served by a Go HTTP server, with the building blocks for 
 - **Kubernetes:** Deployment, ClusterIP Service, and NGINX Ingress manifest
 - **Helm:** Chart for the Deployment, Service, and optional Ingress
 - **Target platform:** Kubernetes; the intended cloud target is Amazon EKS
-- **Planned automation:** GitHub Actions for CI and Argo CD for GitOps delivery
+- **Automation:** GitHub Actions for CI/CD and Argo CD for GitOps delivery to EKS
 
 ## Screenshots
 
-The screenshot currently checked into the repository is from the original tutorial-site UI. The redesigned pages are in `static/`; replace this image with a fresh capture when you take screenshots of the updated site.
+### Application overview
 
-![Original website screenshot](static/images/golang-website.png)
+![Go web app overview](<static/images/Screenshot 2026-12-06 182433.png>)
+
+### GitHub Actions CI/CD
+
+![Successful GitHub Actions pipeline](<static/images/Screenshot 2026-12-06 182232.png>)
+
+### Argo CD on EKS
+
+![Go web app healthy and synced in Argo CD](<static/images/Screenshot 2026-12-06 182408.png>)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Dev[Developer] -->|push code| Repo[Git repository]
-    Repo -. planned .-> CI[GitHub Actions<br/>tests / analysis / image build]
-    CI -. planned .-> Registry[Container registry]
+    Repo --> CI[GitHub Actions<br/>tests / analysis / image build]
+    CI --> Registry[Container registry]
     Registry --> Deploy[ Kubernetes Deployment ]
     Helm[Helm chart<br/>Deployment / Service / Ingress] --> Deploy
-    Argo[Argo CD<br/>planned GitOps sync] -. planned .-> Helm
+    Argo[Argo CD<br/>GitOps sync] --> Helm
     Deploy --> Svc[ClusterIP Service]
     Svc --> Pods[Go app pods :8080]
     DNS[DNS] --> LB[Load balancer]
@@ -108,7 +116,7 @@ helm upgrade --install go-web-app ./helm/go-web-app-chart \
 
 Replace `YOUR_REGISTRY`, `YOUR_IMAGE_TAG`, and the example host with values for your environment. Review `values.yaml` before using the chart in a shared or production cluster.
 
-## CI and GitOps roadmap
+## CI and GitOps workflow
 
 The intended delivery workflow for this project is:
 
@@ -118,7 +126,7 @@ The intended delivery workflow for this project is:
 4. Let Argo CD detect the Git change and sync the Helm release to EKS.
 5. Route external requests through DNS, the load balancer, ingress, and the app Service.
 
-Steps 1-4 describe the target workflow; the GitHub Actions and Argo CD configuration still need to be added to the repository. The current EKS resources and DNS setup are environment-specific.
+The GitHub Actions workflow builds and tests the Go app, runs code quality checks, builds and pushes the Docker image, and updates the image tag in the Helm chart. Argo CD syncs the desired Helm release to EKS. The EKS cluster, ingress controller, load balancer, and DNS setup are environment-specific.
 
 ## Repository layout
 
