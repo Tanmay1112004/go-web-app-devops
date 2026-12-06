@@ -8,7 +8,7 @@ image:
   repository: tanmaykshirsagar/go-web-app
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "47646988876"
+  tag: "47650594363"
 
 ingress:
   enabled: false
