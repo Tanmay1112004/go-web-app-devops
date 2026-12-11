@@ -140,5 +140,3 @@ The GitHub Actions workflow builds and tests the Go app, runs code quality check
 `-- helm/go-web-app-chart/          # Helm chart and templates
 ```
 ---
-
-
